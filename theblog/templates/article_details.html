@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %} {{ post.title_tag }} {% endblock %}
+
+
+{% block content %}
+
+<style>
+body {
+  font-family: Copperplate, Papyrus, fantasy;
+}
+</style>
+
+<h1> {{ post.title }} </h1>
+<small>By : {{ post.author.first_name  }} 
+    {{ post.author.last_name  }} 
+    {{ post.post_date }} 
+
+    {% if user.is_authenticated %}
+        {% if user.id == post.author.id %}
+        - <a href="{% url 'update_post' post.pk %}">(Edit)</a>
+        <a href="{% url 'delete_post' post.pk %}">(Delete)</a> 
+        {% endif %}
+    {% endif %}
+     </small> <br/>
+<hr>
+<br/>
+{% if post.header_image %}
+    <img src="{{ post.header_image.url }}"><br/><br/>
+{% endif %}
+{{ post.body|safe }} 
+
+<br/><br/>
+
+<br/><br/>
+<br/>
+<form action="{% url 'like_post' post.pk %}"
+method="POST">
+    {% csrf_token %}
+  <a href="{% url 'home' %}" class="btn btn-secondary btn-sm">Back</a>
+  {% if user.is_authenticated %}
+    {% if liked %}
+    <button type="submit", name="post_id", value="{{ post.id }}" class="btn btn-danger btn-sm">Unlike</button> 
+    
+    {% else %}
+    <button type="submit", name="post_id", value="{{ post.id }}" class="btn btn-primary btn-sm">Like</button> 
+
+    {% endif %}
+
+  {% else %}
+    <small><a href="{% url 'login' %}">Login</a> 
+    to like</small>
+
+  {% endif %}
+    - {{ total_likes }} Likes
+
+  </form>
+
+<br/><br/>
+<small><b> Comments :</b></small>
+<br/>
+
+{% if not post.comments.all %}
+  No comments yet..  <br/><br/>
+  {% if user.is_authenticated %}
+  <a class="btn btn-outline-dark" href=" {% url 'add_comment' post.pk %}" role="button"> Add Comment </a>
+  {% else %}
+  <small><a href="{% url 'login' %}">Login</a> to comment</small>
+  {% endif %}
+{% else %}
+<hr>
+
+  {% for comment in post.comments.all %}
+    <strong><i>
+      {{ comment.name }} -
+      {{ comment.date_added }}
+
+    </i></strong>
+    <br/>
+    <small><i>{{ comment.body  }}<i></small>
+    <hr>
+    {% endfor %}
+<br/>
+  {% if user.is_authenticated %}
+  <a class="btn btn-outline-dark" href=" {% url 'add_comment' post.pk %}" role="button"> Add Comment </a>
+  {% else %}
+  <small><a href="{% url 'login' %}">Login</a> to comment</small>
+  {% endif %}
+<br/><br/>
+{% endif %}
+
+
+  {% comment %} <div class="card mb-3">
+    <div class="row no-gutters">
+      <div class="col-md-2">
+  {% if post.author.profile.profile_pic %}
+  <img src="{{ post.author.profile.profile_pic.url }}" class="card-img" width=100 height=200>
+  {% else %}
+  <img src="{% static 'theblog/images/default_profile_pic.png' %}" class="card-img" >
+  {% endif %}
+  </div>
+  <div class="col-md-10">
+    <div class="card-body">
+    <h5 class="card-title">{{ post.author.first_name  }}  {{ post.author.last_name  }} </h5>
+    <p class="small text-muted">Website | Facebook |Twitter | Instagram | Pinterest </p>
+
+    <p class="card-text">{{ post.author.profile.bio  }} </p>
+    <p class="card-text"><small class="text-muted">Last updated 3mins ago </small> </p>
+  </div>
+</div> {% endcomment %}
+
+  <br/><br/>
+
+{% endblock %}

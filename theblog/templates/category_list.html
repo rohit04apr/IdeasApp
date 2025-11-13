@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+body {
+  font-family: Copperplate, Papyrus, fantasy;
+}
+</style>
+
+
+        {% for item in cat_menu_list %}
+                <h4>{{ item }}</h4>
+        {% endfor %}
+
+{% endblock %} 

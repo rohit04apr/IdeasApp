@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %} Add Blog Catergory {% endblock %} 
+
+{% block content %}
+
+{% if user.is_authenticated %}
+<style>
+body {
+  font-family: Copperplate, Papyrus, fantasy;
+}
+</style>
+<h1>Add Catergory..</h1>
+
+<br/><br/>
+<div class="form-group">
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_table }}
+    <button class="btn btn-secondary">Post</button>
+</div>
+{% else %}
+
+<p>You are not allowed to add post</p>
+
+{% endif %}
+
+{% endblock %} 

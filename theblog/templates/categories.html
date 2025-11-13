@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+body {
+  font-family: Copperplate, Papyrus, fantasy;
+}
+</style>
+
+{% if category_posts %}
+
+    <h1>{{ cats }}</h1>
+
+        <table class="table table-success table-striped">
+        <thead>
+            <tr>
+            <th scope="col">Ideas Title</th>
+            <th scope="col">Author Name</th>
+            <th scope="col">Posted Date</th>
+            <th scope="col">Permissions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for post in category_posts %}
+            <tr>
+            <td><a href="{% url 'article-detail' post.pk %}">{{ post.title  }} </a> </td>
+            <td>{{ post.author.first_name  }} {{ post.author.last_name  }}</td>
+            <td>{{ post.post_date }}</td>
+            {% if user.is_authenticated %}
+                {% if user.id == post.author.id %}
+                <td><a href="{% url 'update_post' post.pk %}">(Edit)</a> <a href="{% url 'delete_post' post.pk %}">(Delete)</a></td>
+                {% else %}
+                <td><i> You are not the owner of the post </i></td>
+                {% endif %}
+                {% else %}
+                <td><i> Login to view </i></td>
+
+            {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+      </table>
+{% else %}
+<h2> Sorry this page doesn't exists</h2>
+{% endif %}
+
+{% endblock %} 
